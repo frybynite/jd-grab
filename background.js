@@ -103,6 +103,7 @@ const SUPPORTED_SITE_PATTERNS = [
   '*://ats.rippling.com/*',
   '*://apply.workable.com/*',
   '*://jobs.workable.com/*',
+  '*://*.jobot.com/*',
 ];
 
 const CONTEXT_MENU_ACTIONS = {

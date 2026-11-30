@@ -395,6 +395,36 @@ function isWorkableJobSearchJobPage() {
           !!document.querySelector('[data-ui="overview-title"]'));
 }
 
+// Check if we're on Jobot
+function isJobot() {
+  const host = window.location.hostname;
+  return host === 'jobot.com' || host.endsWith('.jobot.com');
+}
+
+// Posting: /details/<slug>/<id>. The application form is /apply/<slug>/<id>
+// and repeats the description without a title.
+function isJobotDedicatedPage() {
+  return isJobot() && /^\/details\/[^/]+\/[^/]+\/?$/.test(window.location.pathname);
+}
+
+// In wide windows, search results open the selected job in a side panel with
+// ?j=<id> in the URL. Narrow windows go to the /details/ page instead. Both
+// use the same header and description markup.
+function findJobotPosting() {
+  const root = isJobotDedicatedPage()
+    ? document.querySelector('main.DetailsPage')
+    : document.querySelector('main.SearchPage .JobPanel');
+  const title = root?.querySelector('h1.header-title');
+  const sections = [...(root?.querySelectorAll('.JobDescription > .description') || [])]
+    .filter(section => section.textContent.trim());
+  if (!title || sections.length === 0) return null;
+  return { root, title, sections };
+}
+
+function isJobotJobPage() {
+  return isJobotDedicatedPage() || (isJobot() && !!findJobotPosting());
+}
+
 // Check if we're on ZipRecruiter
 function isZipRecruiter() {
   return window.location.hostname.includes('ziprecruiter.com');
@@ -498,6 +528,9 @@ function isJobPage() {
   }
   if (isWorkableJobSearch()) {
     return isWorkableJobSearchJobPage();
+  }
+  if (isJobot()) {
+    return isJobotJobPage();
   }
   if (isZipRecruiter()) {
     return isZipRecruiterJobPage();
@@ -924,6 +957,7 @@ function waitForContentAndSelect() {
       (isRippling() && !!findRipplingPosting()?.description.textContent.trim()) ||
       (isWorkableCareers() && findWorkableCareersSections().length > 0) ||
       (isWorkableJobSearch() && !!document.querySelector('[data-ui="job-breakdown-description-parsed-html"]')) ||
+      (isJobot() && !!findJobotPosting()) ||
       document.querySelector('.job__description.body') ||
       document.querySelector('.application-description.body') ||
       document.querySelector('div[data-qa="job-description"]') ||
@@ -1184,6 +1218,16 @@ function findJobTitleUrl() {
       return `${window.location.origin}/view/${encodeURIComponent(jobId)}`;
     }
     debugLog('warn', 'Could not determine Workable job URL');
+    return null;
+  }
+
+  if (isJobot()) {
+    if (isJobotDedicatedPage()) {
+      return `${window.location.origin}${window.location.pathname}`;
+    }
+    const link = findJobotPosting()?.root.querySelector('a[data-info="open-details-page"]');
+    if (link) return link.href;
+    debugLog('warn', 'Could not determine Jobot job URL');
     return null;
   }
 
@@ -1947,6 +1991,17 @@ function selectWorkableJobSearchDescription() {
   });
 }
 
+// Title, salary/location line, headline, recruiter name, and the Easy Apply
+// button when it's above the description, then the description sections. The
+// legal notice and similar jobs after them are not selected.
+function selectJobotDescription() {
+  selectWhenReady('Jobot', () => {
+    const posting = findJobotPosting();
+    if (!posting) return null;
+    return { start: posting.title, end: posting.sections[posting.sections.length - 1] };
+  });
+}
+
 function selectZipRecruiterDescription() {
   try {
     const heading = findZipRecruiterDescriptionHeading();
@@ -2161,6 +2216,11 @@ function selectAboutTheJobSection() {
 
     if (isWorkableJobSearch()) {
       selectWorkableJobSearchDescription();
+      return;
+    }
+
+    if (isJobot()) {
+      selectJobotDescription();
       return;
     }
 

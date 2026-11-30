@@ -6,6 +6,11 @@ permalink: /changelog/
 
 # Changelog
 
+## 1.16.0
+
+- **New site:** Jobot. Selection works on job pages and on the job panel in
+  search results.
+
 ## 1.15.0
 
 - **New sites:** Rippling and Workable. On Workable, selection works on
