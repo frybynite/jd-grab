@@ -70,7 +70,7 @@ A Chrome extension that allows you to quickly select job description text on Lin
 
 1. Navigate to any supported job posting
 2. Press your configured keyboard shortcut
-3. The "About the job" section will be selected and scrolled into view
+3. The job description will be selected. On LinkedIn, the selection also includes the job header (company, title, location, remote/hybrid status, and salary when listed)
 4. You can now copy the text with Ctrl+C (or Cmd+C on Mac)
 
 The same actions are also available by right-clicking the page and choosing the "JD Grab" menu.

@@ -6,6 +6,12 @@ permalink: /changelog/
 
 # Changelog
 
+## 1.16.1
+
+- LinkedIn: the selection now starts at the job header, so it includes the
+  company, title, location, remote/hybrid status, and salary when listed. The
+  page no longer scrolls when you make a selection there.
+
 ## 1.16.0
 
 - **New site:** Jobot. Selection works on job pages and on the job panel in

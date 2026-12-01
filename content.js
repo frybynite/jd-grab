@@ -2250,8 +2250,18 @@ function selectAboutTheJobSection() {
       }
     }
 
-    // Find the expandable text box span (the actual content)
-    const contentSpan = document.querySelector('span[data-testid="expandable-text-box"]');
+    // LinkedIn renders the job header (company, title, location, workplace
+    // type, salary) and the description inside one screen container. Class
+    // names there are obfuscated, so this attribute is the stable anchor.
+    const jobContainer = aboutJobHeading?.closest('[data-sdui-screen]');
+
+    // Find the expandable text box span (the actual content). Later sections
+    // use the same test id, so take the first one after the heading.
+    const textBoxSelector = 'span[data-testid="expandable-text-box"]';
+    const contentSpan = jobContainer
+      ? Array.from(jobContainer.querySelectorAll(textBoxSelector)).find(span =>
+          aboutJobHeading.compareDocumentPosition(span) & Node.DOCUMENT_POSITION_FOLLOWING)
+      : document.querySelector(textBoxSelector);
 
     // Try primary method: using heading and expandable text box
     if (aboutJobHeading && contentSpan) {
@@ -2261,8 +2271,15 @@ function selectAboutTheJobSection() {
       // Create a range for the selection
       const range = document.createRange();
 
-      // Start from the beginning of the content span
-      range.setStartBefore(contentSpan.firstChild || contentSpan);
+      // Start at the job header so one grab carries the company, title,
+      // location and salary. Everything between the header and the
+      // description comes along, since a selection is one continuous span.
+      // Without the container, start at the description.
+      if (jobContainer) {
+        range.setStart(jobContainer, 0);
+      } else {
+        range.setStartBefore(contentSpan.firstChild || contentSpan);
+      }
 
       // End at the hr separator if it exists, otherwise end of content span
       if (hrSeparator) {
@@ -2277,8 +2294,11 @@ function selectAboutTheJobSection() {
       selection.removeAllRanges();
       selection.addRange(range);
 
-      // Scroll to the top of the selected content
-      aboutJobHeading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // With only the description selected, bring it into view. With the
+      // header selected, leave the page where the user has it.
+      if (!jobContainer) {
+        aboutJobHeading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
 
       debugLog('log', 'Text selected successfully (primary method)');
       return;
