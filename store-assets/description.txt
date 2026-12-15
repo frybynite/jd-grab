@@ -26,6 +26,8 @@ Supported sites
 • Rippling (company job boards on ats.rippling.com)
 • Workable (company job boards on apply.workable.com and job search on jobs.workable.com)
 • Jobot
+• ApplyToJob (JazzHR job boards on <company>.applytojob.com)
+• Zoho Recruit (career sites on <company>.zohorecruit.com)
 
 Features
 • Customizable keyboard shortcut (default: Option/Alt + Shift + S)

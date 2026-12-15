@@ -6,6 +6,11 @@ permalink: /changelog/
 
 # Changelog
 
+## 1.16.2
+
+- **New sites:** ApplyToJob (JazzHR job boards on `<company>.applytojob.com`)
+  and Zoho Recruit (career sites on `<company>.zohorecruit.com`).
+
 ## 1.16.1
 
 - LinkedIn: the selection now starts at the job header, so it includes the

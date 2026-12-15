@@ -425,6 +425,50 @@ function isJobotJobPage() {
   return isJobotDedicatedPage() || (isJobot() && !!findJobotPosting());
 }
 
+// Check if we're on ApplyToJob (JazzHR's hosted job boards, <company>.applytojob.com)
+function isApplyToJob() {
+  const host = window.location.hostname;
+  return host === 'applytojob.com' || host.endsWith('.applytojob.com');
+}
+
+// Posting: /apply/<id>/<slug> or /apply/<id>. The board is /apply/, and
+// /apply/jobs/details/<id> serves the board too. The page is server-rendered,
+// so the posting's markup is the test.
+function findApplyToJobPosting() {
+  if (!isApplyToJob() || !/^\/apply\/[^/]+/.test(window.location.pathname)) return null;
+  const title = document.querySelector('.job-header h2');
+  const description = document.getElementById('job-description');
+  if (!title || !description?.textContent.trim()) return null;
+  return { title, description };
+}
+
+function isApplyToJobJobPage() {
+  return !!findApplyToJobPosting();
+}
+
+// Check if we're on Zoho Recruit (<company>.zohorecruit.com career sites)
+function isZohoRecruit() {
+  const host = window.location.hostname;
+  return host === 'zohorecruit.com' || host.endsWith('.zohorecruit.com');
+}
+
+// Posting: /jobs/careers/<id>/<slug>. The job list is /jobs/careers and opens
+// postings client-side, so the rendered markup is checked as well as the path.
+// The header holds company, job type, title, location, and posted date. The
+// "Job Information" sidebar (salary, experience) comes before the description
+// in the DOM, so a range from the header to the description includes it.
+function findZohoRecruitPosting() {
+  if (!isZohoRecruit() || !/^\/jobs\/careers\/\d+/i.test(window.location.pathname)) return null;
+  const description = document.getElementById('cw-rich-description');
+  if (!description?.textContent.trim()) return null;
+  const header = document.querySelector('.cw-jobheader-info') || document.querySelector('h1.job_detil');
+  return { start: header || description, description };
+}
+
+function isZohoRecruitJobPage() {
+  return !!findZohoRecruitPosting();
+}
+
 // Check if we're on ZipRecruiter
 function isZipRecruiter() {
   return window.location.hostname.includes('ziprecruiter.com');
@@ -531,6 +575,12 @@ function isJobPage() {
   }
   if (isJobot()) {
     return isJobotJobPage();
+  }
+  if (isApplyToJob()) {
+    return isApplyToJobJobPage();
+  }
+  if (isZohoRecruit()) {
+    return isZohoRecruitJobPage();
   }
   if (isZipRecruiter()) {
     return isZipRecruiterJobPage();
@@ -958,6 +1008,8 @@ function waitForContentAndSelect() {
       (isWorkableCareers() && findWorkableCareersSections().length > 0) ||
       (isWorkableJobSearch() && !!document.querySelector('[data-ui="job-breakdown-description-parsed-html"]')) ||
       (isJobot() && !!findJobotPosting()) ||
+      (isApplyToJob() && !!findApplyToJobPosting()) ||
+      (isZohoRecruit() && !!findZohoRecruitPosting()) ||
       document.querySelector('.job__description.body') ||
       document.querySelector('.application-description.body') ||
       document.querySelector('div[data-qa="job-description"]') ||
@@ -1228,6 +1280,22 @@ function findJobTitleUrl() {
     const link = findJobotPosting()?.root.querySelector('a[data-info="open-details-page"]');
     if (link) return link.href;
     debugLog('warn', 'Could not determine Jobot job URL');
+    return null;
+  }
+
+  if (isApplyToJob()) {
+    if (findApplyToJobPosting()) {
+      return `${window.location.origin}${window.location.pathname}`;
+    }
+    debugLog('warn', 'Could not determine ApplyToJob job URL');
+    return null;
+  }
+
+  if (isZohoRecruit()) {
+    if (findZohoRecruitPosting()) {
+      return `${window.location.origin}${window.location.pathname}`;
+    }
+    debugLog('warn', 'Could not determine Zoho Recruit job URL');
     return null;
   }
 
@@ -2002,6 +2070,27 @@ function selectJobotDescription() {
   });
 }
 
+// Title, location/type/experience line, and the Share button, then the
+// description. The application form beside it is not selected.
+function selectApplyToJobDescription() {
+  selectWhenReady('ApplyToJob', () => {
+    const posting = findApplyToJobPosting();
+    if (!posting) return null;
+    return { start: posting.title, end: posting.description };
+  });
+}
+
+// Company and job type, title, location and posted date, the header buttons,
+// the "Job Information" sidebar, then the description. The "Back to Job List"
+// footer after it is not selected.
+function selectZohoRecruitDescription() {
+  selectWhenReady('Zoho Recruit', () => {
+    const posting = findZohoRecruitPosting();
+    if (!posting) return null;
+    return { start: posting.start, end: posting.description };
+  });
+}
+
 function selectZipRecruiterDescription() {
   try {
     const heading = findZipRecruiterDescriptionHeading();
@@ -2221,6 +2310,16 @@ function selectAboutTheJobSection() {
 
     if (isJobot()) {
       selectJobotDescription();
+      return;
+    }
+
+    if (isApplyToJob()) {
+      selectApplyToJobDescription();
+      return;
+    }
+
+    if (isZohoRecruit()) {
+      selectZohoRecruitDescription();
       return;
     }
 

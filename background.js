@@ -104,6 +104,8 @@ const SUPPORTED_SITE_PATTERNS = [
   '*://apply.workable.com/*',
   '*://jobs.workable.com/*',
   '*://*.jobot.com/*',
+  '*://*.applytojob.com/*',
+  '*://*.zohorecruit.com/*',
 ];
 
 const CONTEXT_MENU_ACTIONS = {
