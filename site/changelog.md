@@ -6,6 +6,10 @@ permalink: /changelog/
 
 # Changelog
 
+## 1.16.3
+
+- **New site:** Gem (job boards on `jobs.gem.com`).
+
 ## 1.16.2
 
 - **New sites:** ApplyToJob (JazzHR job boards on `<company>.applytojob.com`)

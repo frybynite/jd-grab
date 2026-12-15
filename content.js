@@ -469,6 +469,36 @@ function isZohoRecruitJobPage() {
   return !!findZohoRecruitPosting();
 }
 
+// Check if we're on Gem job boards (jobs.gem.com/<company>)
+function isGem() {
+  return window.location.hostname === 'jobs.gem.com';
+}
+
+// Gem's generated class names end in a build-specific number
+// (jobPostingHeader-29), so match on the prefix.
+function gemClass(prefix) {
+  return `[class^="${prefix}-"], [class*=" ${prefix}-"]`;
+}
+
+// Posting: /<company>/<id>. The board is /<company> and opens postings
+// client-side, so the rendered markup is checked as well as the path. The
+// title, the attributes row, and the description sections are siblings,
+// followed by the application form.
+function findGemPosting() {
+  if (!isGem() || !/^\/[^/]+\/[^/]+\/?$/.test(window.location.pathname)) return null;
+  const content = document.querySelector(gemClass('jobPostingContent'));
+  const title = content?.querySelector(gemClass('jobPostingHeader'));
+  if (!title) return null;
+  const sections = [...title.parentElement.children]
+    .filter(el => el.matches(gemClass('typography')) && el.textContent.trim());
+  if (sections.length === 0) return null;
+  return { title, sections };
+}
+
+function isGemJobPage() {
+  return !!findGemPosting();
+}
+
 // Check if we're on ZipRecruiter
 function isZipRecruiter() {
   return window.location.hostname.includes('ziprecruiter.com');
@@ -581,6 +611,9 @@ function isJobPage() {
   }
   if (isZohoRecruit()) {
     return isZohoRecruitJobPage();
+  }
+  if (isGem()) {
+    return isGemJobPage();
   }
   if (isZipRecruiter()) {
     return isZipRecruiterJobPage();
@@ -1010,6 +1043,7 @@ function waitForContentAndSelect() {
       (isJobot() && !!findJobotPosting()) ||
       (isApplyToJob() && !!findApplyToJobPosting()) ||
       (isZohoRecruit() && !!findZohoRecruitPosting()) ||
+      (isGem() && !!findGemPosting()) ||
       document.querySelector('.job__description.body') ||
       document.querySelector('.application-description.body') ||
       document.querySelector('div[data-qa="job-description"]') ||
@@ -1296,6 +1330,14 @@ function findJobTitleUrl() {
       return `${window.location.origin}${window.location.pathname}`;
     }
     debugLog('warn', 'Could not determine Zoho Recruit job URL');
+    return null;
+  }
+
+  if (isGem()) {
+    if (findGemPosting()) {
+      return `${window.location.origin}${window.location.pathname}`;
+    }
+    debugLog('warn', 'Could not determine Gem job URL');
     return null;
   }
 
@@ -2091,6 +2133,17 @@ function selectZohoRecruitDescription() {
   });
 }
 
+// Title, the location/department/workplace/type row, then the description
+// sections. The application form and requisition ID after them are not
+// selected.
+function selectGemDescription() {
+  selectWhenReady('Gem', () => {
+    const posting = findGemPosting();
+    if (!posting) return null;
+    return { start: posting.title, end: posting.sections[posting.sections.length - 1] };
+  });
+}
+
 function selectZipRecruiterDescription() {
   try {
     const heading = findZipRecruiterDescriptionHeading();
@@ -2320,6 +2373,11 @@ function selectAboutTheJobSection() {
 
     if (isZohoRecruit()) {
       selectZohoRecruitDescription();
+      return;
+    }
+
+    if (isGem()) {
+      selectGemDescription();
       return;
     }
 

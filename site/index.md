@@ -9,7 +9,7 @@ Select and copy job description text on LinkedIn, Indeed, Glassdoor, Wellfound,
 Welcome to the Jungle, Greenhouse, Lever, Ashby, ZipRecruiter, We Work
 Remotely, Built In, Handshake, Remote Rocketship, Workday, BambooHR, Dayforce,
 UKG, Oracle Recruiting, Taleo, Monster, CareerBuilder, Levels.fyi, Rippling,
-Workable, Jobot, ApplyToJob, and Zoho Recruit with one keystroke.
+Workable, Jobot, ApplyToJob, Zoho Recruit, and Gem with one keystroke.
 
 ## What it does
 
@@ -46,6 +46,7 @@ selections. Copy it with your browser's usual copy shortcut (Cmd/Ctrl+C).
 - Jobot
 - ApplyToJob (JazzHR job boards on `<company>.applytojob.com`)
 - Zoho Recruit (career sites on `<company>.zohorecruit.com`)
+- Gem (job boards on `jobs.gem.com`)
 
 **Note on Greenhouse:** on `my.greenhouse.io`, the "open job title in a new
 tab/window" shortcut opens whichever URL the posting links to. Some companies

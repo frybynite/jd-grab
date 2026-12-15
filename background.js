@@ -106,6 +106,7 @@ const SUPPORTED_SITE_PATTERNS = [
   '*://*.jobot.com/*',
   '*://*.applytojob.com/*',
   '*://*.zohorecruit.com/*',
+  '*://jobs.gem.com/*',
 ];
 
 const CONTEXT_MENU_ACTIONS = {
