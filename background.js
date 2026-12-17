@@ -107,6 +107,7 @@ const SUPPORTED_SITE_PATTERNS = [
   '*://*.applytojob.com/*',
   '*://*.zohorecruit.com/*',
   '*://jobs.gem.com/*',
+  '*://workforcenow.adp.com/*',
 ];
 
 const CONTEXT_MENU_ACTIONS = {

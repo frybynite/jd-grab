@@ -6,6 +6,10 @@ permalink: /changelog/
 
 # Changelog
 
+## 1.16.4
+
+- **New site:** ADP (Workforce Now career centers on `workforcenow.adp.com`).
+
 ## 1.16.3
 
 - **New site:** Gem (job boards on `jobs.gem.com`).

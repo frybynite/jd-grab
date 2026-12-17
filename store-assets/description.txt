@@ -29,6 +29,7 @@ Supported sites
 • ApplyToJob (JazzHR job boards on <company>.applytojob.com)
 • Zoho Recruit (career sites on <company>.zohorecruit.com)
 • Gem (job boards on jobs.gem.com)
+• ADP (Workforce Now career centers on workforcenow.adp.com)
 
 Features
 • Customizable keyboard shortcut (default: Option/Alt + Shift + S)

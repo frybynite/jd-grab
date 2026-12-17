@@ -499,6 +499,29 @@ function isGemJobPage() {
   return !!findGemPosting();
 }
 
+// Check if we're on an ADP Workforce Now career center
+// (workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html)
+function isADP() {
+  return window.location.hostname === 'workforcenow.adp.com' &&
+    window.location.pathname.includes('/recruitment/');
+}
+
+// The career center is one page that switches between the openings list and
+// a posting client-side. A posting adds jobId to the query string. The title,
+// the location/requisition row, the optional salary row, and the description
+// are siblings.
+function findADPPosting() {
+  if (!isADP() || !new URLSearchParams(window.location.search).get('jobId')) return null;
+  const title = document.querySelector('.job-description-details .job-description-title');
+  const description = document.querySelector('.job-description-details .job-description-data');
+  if (!title || !description?.textContent.trim()) return null;
+  return { title, description };
+}
+
+function isADPJobPage() {
+  return !!findADPPosting();
+}
+
 // Check if we're on ZipRecruiter
 function isZipRecruiter() {
   return window.location.hostname.includes('ziprecruiter.com');
@@ -614,6 +637,9 @@ function isJobPage() {
   }
   if (isGem()) {
     return isGemJobPage();
+  }
+  if (isADP()) {
+    return isADPJobPage();
   }
   if (isZipRecruiter()) {
     return isZipRecruiterJobPage();
@@ -1044,6 +1070,7 @@ function waitForContentAndSelect() {
       (isApplyToJob() && !!findApplyToJobPosting()) ||
       (isZohoRecruit() && !!findZohoRecruitPosting()) ||
       (isGem() && !!findGemPosting()) ||
+      (isADP() && !!findADPPosting()) ||
       document.querySelector('.job__description.body') ||
       document.querySelector('.application-description.body') ||
       document.querySelector('div[data-qa="job-description"]') ||
@@ -1338,6 +1365,21 @@ function findJobTitleUrl() {
       return `${window.location.origin}${window.location.pathname}`;
     }
     debugLog('warn', 'Could not determine Gem job URL');
+    return null;
+  }
+
+  if (isADP()) {
+    if (findADPPosting()) {
+      // Keep only the parameters the career center reads: the company (cid,
+      // ccId), the posting (jobId), and the language.
+      const current = new URLSearchParams(window.location.search);
+      const kept = new URLSearchParams();
+      for (const name of ['cid', 'ccId', 'jobId', 'lang']) {
+        if (current.has(name)) kept.set(name, current.get(name));
+      }
+      return `${window.location.origin}${window.location.pathname}?${kept}`;
+    }
+    debugLog('warn', 'Could not determine ADP job URL');
     return null;
   }
 
@@ -2144,6 +2186,18 @@ function selectGemDescription() {
   });
 }
 
+// Title, location, posted date, requisition ID, Apply, the salary range when
+// the posting has one, then the description. The share menu, the
+// accommodation notice above the title, and the Back/Apply bar are not
+// selected.
+function selectADPDescription() {
+  selectWhenReady('ADP', () => {
+    const posting = findADPPosting();
+    if (!posting) return null;
+    return { start: posting.title, end: posting.description };
+  });
+}
+
 function selectZipRecruiterDescription() {
   try {
     const heading = findZipRecruiterDescriptionHeading();
@@ -2378,6 +2432,11 @@ function selectAboutTheJobSection() {
 
     if (isGem()) {
       selectGemDescription();
+      return;
+    }
+
+    if (isADP()) {
+      selectADPDescription();
       return;
     }
 
